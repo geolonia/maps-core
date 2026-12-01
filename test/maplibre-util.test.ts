@@ -282,6 +282,10 @@ describe("DOM.sanitize", () => {
       '<a href="mailto:a@a.test">a</a>',
     );
     expect(html('<a href="/relative">a</a>')).toBe('<a href="/relative">a</a>');
+    expect(html('<a href="credits.html">a</a>')).toBe(
+      '<a href="credits.html">a</a>',
+    );
+    expect(html('<img src="logo.png">')).toBe('<img src="logo.png">');
   });
 
   it("drops svg and math content, even with an allowed local name", () => {
