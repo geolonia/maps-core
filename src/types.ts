@@ -238,7 +238,8 @@ export type RasterTilesOptions = {
   /**
    * 地図の出典表示に加える出典。HTML で書けるが、表示の前にサニタイズする。
    * リンク（`<a>`）や書式のタグなど、許可したタグと属性だけが残り、スクリプトやイベントハンドラーは取り除かれる。
-   * `href` に使えるのは `http:`、`https:`、`mailto:` だけ。
+   * `href` と `src`（`<img>`）は、絶対 URL ならスキームが `http:`、`https:`、`mailto:` のものだけが残る。
+   * `/credits` や `credits.html` のような相対 URL は残る。
    */
   attribution?: string;
   /**
