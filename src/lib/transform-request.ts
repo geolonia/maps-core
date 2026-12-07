@@ -34,10 +34,9 @@ export function buildSourcesUrl({
   apiKey: string;
   sessionId: string;
 }): string {
-  const base = (apiUrl || `https://api.geolonia.com/${stage}`).replace(
-    /\/+$/,
-    "",
-  );
+  let base = apiUrl || `https://api.geolonia.com/${stage}`;
+  // 正規表現 /\/+$/ は "/" が多いと遅くなる（CodeQL js/polynomial-redos）ので、末尾から 1 文字ずつ削る
+  while (base.endsWith("/")) base = base.slice(0, -1);
   const sourcesUrl = new URL(`${base}/sources`);
   sourcesUrl.searchParams.set("key", apiKey);
   sourcesUrl.searchParams.set("sessionId", sessionId);
