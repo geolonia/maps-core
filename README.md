@@ -30,7 +30,7 @@ The version is chosen when you install, not at run time. A single installation c
 
 With v5:
 
-- There is no worker setup. Skip [Worker setup](#worker-setup) and do not call `setWorkerUrl`.
+- There is no worker setup. Skip [Worker setup](#worker-setup) and do not call `setWorkerUrl`. MapLibre 5 starts its worker from a Blob URL, so a page with a Content-Security-Policy needs `worker-src blob:`.
 - The `transformStyle` option of the constructor is not used. MapLibre applies it from 6.16, and v5 ignores it. `setStyle()` still accepts `transformStyle`.
 - When `projection` is given and `setStyle()` applies a diff that changes only the projection, the projection is applied again, but `style.load` is not fired. MapLibre 6 fires it.
 - The UMD bundle attached to each GitHub Release always includes MapLibre GL JS v6. It does not support v5.
