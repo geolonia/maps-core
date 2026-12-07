@@ -20,7 +20,7 @@ URL, so a page with a Content-Security-Policy needs `worker-src blob:`.
 
 ### Using MapLibre GL JS v5
 
-MapLibre GL JS v6 requires WebGL 2. On a device that only has WebGL 1 (this includes some browsers that fall back to software rendering, such as managed workstations and headless browsers), a v6 map cannot be created and `errorMessage` is shown instead. MapLibre GL JS v5 still works there. `@geolonia/maps-core` runs on `maplibre-gl@^5.24.1` too, so you can pick v5 when you install:
+MapLibre GL JS v6 requires WebGL 2. On a device that only has WebGL 1 (this includes some browsers that fall back to software rendering, such as on some managed workstations), a v6 map cannot be created and `errorMessage` is shown instead. MapLibre GL JS v5 still works there. `@geolonia/maps-core` runs on `maplibre-gl@^5.24.1` too, so you can pick v5 when you install:
 
 ```bash
 npm install @geolonia/maps-core maplibre-gl@5
