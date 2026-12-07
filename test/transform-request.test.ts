@@ -272,9 +272,31 @@ describe("buildSourcesUrl", () => {
     );
   });
 
+  it("appends /sources to an apiUrl without a path", () => {
+    expect(buildSourcesUrl({ ...base, apiUrl: "http://localhost:8765" })).toBe(
+      "http://localhost:8765/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
   it("throws when apiUrl is not an absolute URL", () => {
     expect(() => buildSourcesUrl({ ...base, apiUrl: "/fake-api/v1" })).toThrow(
       TypeError,
     );
   });
+
+  // 末尾のスラッシュを削ってから解析すると、"https://" が "https:" になり、
+  // "https:/sources" が https://sources/ と解析されて別のホストへ key が送られてしまう。
+  it.each(["https://", "https:///", "http://"])(
+    "throws on an apiUrl without a host (%s)",
+    (apiUrl) => {
+      expect(() => buildSourcesUrl({ ...base, apiUrl })).toThrow(TypeError);
+    },
+  );
+
+  it.each(["file:///fake-api/v1", "ftp://example.com/v1"])(
+    "throws on an apiUrl that is not http(s) (%s)",
+    (apiUrl) => {
+      expect(() => buildSourcesUrl({ ...base, apiUrl })).toThrow(TypeError);
+    },
+  );
 });

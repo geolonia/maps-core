@@ -19,9 +19,10 @@ export type TransformRequestContext = {
  *
  * `apiUrl` が空でなければそのベース URL を使い、`stage` は使わない。
  * 省略するか空文字なら `https://api.geolonia.com/${stage}` を使う。
- * 末尾のスラッシュは取り除いてから `/sources` を付ける。
+ * 値を URL として解析し、パスの末尾のスラッシュを取り除いてから `/sources` を付ける。
  *
  * @throws `apiUrl` が絶対 URL でないと、`URL` コンストラクタが `TypeError` を投げる。
+ * @throws `apiUrl` のスキームが `http:` か `https:` でないと `TypeError` を投げる。
  */
 export function buildSourcesUrl({
   apiUrl,
@@ -34,10 +35,18 @@ export function buildSourcesUrl({
   apiKey: string;
   sessionId: string;
 }): string {
-  let base = apiUrl || `https://api.geolonia.com/${stage}`;
+  // 先に解析してから、パスの末尾だけを扱う。文字列のまま末尾のスラッシュを削ると、
+  // "https://" が "https:" になり、"https:/sources" が https://sources/ と解析されてしまう。
+  const sourcesUrl = new URL(apiUrl || `https://api.geolonia.com/${stage}`);
+  if (sourcesUrl.protocol !== "https:" && sourcesUrl.protocol !== "http:") {
+    throw new TypeError(
+      `[Geolonia] apiUrl must be an http(s) URL: ${sourcesUrl.protocol}`,
+    );
+  }
+  let path = sourcesUrl.pathname;
   // 正規表現 /\/+$/ は "/" が多いと遅くなる（CodeQL js/polynomial-redos）ので、末尾から 1 文字ずつ削る
-  while (base.endsWith("/")) base = base.slice(0, -1);
-  const sourcesUrl = new URL(`${base}/sources`);
+  while (path.endsWith("/")) path = path.slice(0, -1);
+  sourcesUrl.pathname = `${path}/sources`;
   sourcesUrl.searchParams.set("key", apiKey);
   sourcesUrl.searchParams.set("sessionId", sessionId);
   return sourcesUrl.toString();

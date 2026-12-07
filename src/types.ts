@@ -43,7 +43,7 @@ export type GeoloniaMapOptions = MapOptions & {
    * スタイルのソースが `https://api.geolonia.com` で始まるとき、その取得先の `/sources` の URL をこの値から組み立てる。
    * 指定したときは `stage` を `/sources` の URL には使わない。末尾のスラッシュはあってもなくてもよい。
    * 変わるのは `/sources` の取得先だけで、スプライト（`https://api.geolonia.com/${stage}/sprites/`）やタイルの取得先は変えない。
-   * 絶対 URL でない値を指定すると、コンストラクタが `TypeError` を投げる。
+   * `http:` か `https:` の絶対 URL でない値（相対 URL、`https://` のようにホストの無い値、他のスキーム）を指定すると、コンストラクタが `TypeError` を投げる。
    * @defaultValue `` `https://api.geolonia.com/${stage}` ``
    */
   apiUrl?: string;

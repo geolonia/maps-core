@@ -141,7 +141,7 @@ export default class GeoloniaMap extends maplibregl.Map {
    *   後方互換としてコンテナを指す CSS セレクタ文字列や `HTMLElement` も指定できます。
    * @throws コンテナ要素が見つからない場合に `Error` を投げます。
    * @throws Geolonia のスタイルを API キーなしで使おうとした場合に `Error` を投げます。
-   * @throws `apiUrl` が絶対 URL でない場合に `TypeError` を投げます。
+   * @throws `apiUrl` が `http:` か `https:` の絶対 URL でない場合に `TypeError` を投げます。
    * @throws MapLibre GL JS の `Map` の初期化に失敗した場合、コンテナにエラー表示を
    *   行ったうえで、その例外を再スローします。
    *
