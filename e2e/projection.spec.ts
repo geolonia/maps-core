@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { waitForMapLoad } from "./helper";
+import { maplibreMajor } from "./maplibre-version";
 
 type ProjectionMap = {
   style: object;
@@ -263,6 +264,10 @@ test.describe("projection option", () => {
   test("should apply the projection again when the same URL is applied as a diff after setProjection", async ({
     page,
   }) => {
+    test.skip(
+      maplibreMajor === 5,
+      "MapLibre 5 は、投影だけが違う差分では style.load を発火しない（投影は戻る）。このテストは style.load を待つ",
+    );
     const errors = await openMap(page, "?projection=globe");
     await page.evaluate(() => {
       const w = window as unknown as TestWindow;
@@ -321,6 +326,10 @@ test.describe("projection option", () => {
   test("should keep a projection set by the user until the next setStyle", async ({
     page,
   }) => {
+    test.skip(
+      maplibreMajor === 5,
+      "MapLibre 5 は、投影だけが違う差分では style.load を発火しない（投影は戻る）。このテストは style.load を待つ",
+    );
     const errors = await openMap(page, "?projection=globe");
 
     await page.evaluate(() => {
@@ -364,6 +373,10 @@ test.describe("projection option", () => {
   test("should apply the projection with a transformStyle given to the constructor", async ({
     page,
   }) => {
+    test.skip(
+      maplibreMajor === 5,
+      "地図を作るときの transformStyle は MapLibre 6.16 以降の機能で、MapLibre 5 は使わない",
+    );
     const errors = await openMap(page, "?projection=globe&transformStyle=true");
 
     const state = await page.evaluate(() => {

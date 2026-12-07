@@ -58,13 +58,46 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # MapLibre GL JS v5 でも動くことを確かめる（peerDependencies は ^5.24.1 || ^6.0.0）。
+  # 型検査と UMD ビルドは v6 のみ。v5 で成り立たないテストは、MapLibre のメジャー版を見てスキップする。
+  maplibre-v5:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+      - run: npm ci
+      # 公開する dist と同じく、MapLibre 6 の型でビルドする（maplibre-gl は external なので、実行時は差し替えた v5 を読む）
+      - run: npm run build
+      - name: Install MapLibre GL JS v5
+        run: npm install --no-save --ignore-scripts maplibre-gl@5.24.1
+      - run: npm run test
+      # ビルドした dist を native ESM で読み込む。MapLibre 5 の配布物は UMD で、名前付き export が無い
+      - run: npm run smoke
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-maplibre-v5
+          path: playwright-report/
+          retention-days: 7
+
   release:
     name: Release
     runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: write
-    needs: [build, e2e]
+    needs: [build, e2e, maplibre-v5]
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/checkout@v6

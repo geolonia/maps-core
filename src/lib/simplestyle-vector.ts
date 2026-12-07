@@ -6,7 +6,7 @@ import type {
   Map as MaplibreMap,
   MapSourceDataEvent,
 } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
+import maplibregl from "./maplibre";
 import { sanitizeDescription } from "./util";
 
 const textColor = "#000000";

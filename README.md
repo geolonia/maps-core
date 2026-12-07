@@ -10,13 +10,31 @@ Designed to be side-effect-free and DOM-independent, serving as the shared found
 npm install @geolonia/maps-core maplibre-gl
 ```
 
-`maplibre-gl` is a peer dependency. v6.x is required (`^6.0.0`).
+`maplibre-gl` is a peer dependency. Both v6.x (`^6.0.0`) and v5.x (`^5.24.1`) are supported. Use v6 unless you need to support devices that only have WebGL 1 (see [Using MapLibre GL JS v5](#using-maplibre-gl-js-v5)).
 
 This package is ESM-only, following MapLibre GL JS v6. There is no `require()`
 entry point. If you need a script-tag build, use the UMD bundle attached to each
 [GitHub Release](https://github.com/geolonia/maps-core/releases) — it is
 self-contained and needs no worker setup. It does run its worker from a Blob
 URL, so a page with a Content-Security-Policy needs `worker-src blob:`.
+
+### Using MapLibre GL JS v5
+
+MapLibre GL JS v6 requires WebGL 2. On a device that only has WebGL 1 (this includes some browsers that fall back to software rendering, such as on some managed workstations), a v6 map cannot be created and `errorMessage` is shown instead. MapLibre GL JS v5 still works there. `@geolonia/maps-core` runs on `maplibre-gl@^5.24.1` too, so you can pick v5 when you install:
+
+```bash
+npm install @geolonia/maps-core maplibre-gl@5
+```
+
+The version is chosen when you install, not at run time. A single installation cannot use both, because `GeoloniaMap` extends `maplibregl.Map`.
+
+With v5:
+
+- There is no worker setup by default. Skip [Worker setup](#worker-setup). MapLibre 5 starts its worker from a Blob URL, so a page with a Content-Security-Policy needs `worker-src blob:`. If the CSP cannot allow Blob workers, MapLibre 5 has a CSP build (`maplibre-gl/dist/maplibre-gl-csp.js` with `maplibre-gl-csp-worker.js`, which you host on your own origin and pass to `setWorkerUrl` before creating the map). `@geolonia/maps-core` imports `maplibre-gl`, so your bundler has to alias it to the CSP build. This is not tested with `@geolonia/maps-core`.
+- The `transformStyle` option of the constructor is not used. MapLibre applies it from 6.16, and v5 ignores it. `setStyle()` still accepts `transformStyle`.
+- When `projection` is given and `setStyle()` applies a diff that changes only the projection, the projection is applied again, but `style.load` is not fired. MapLibre 6 fires it.
+- The UMD bundle attached to each GitHub Release always includes MapLibre GL JS v6. It does not support v5.
+- The built package is imported as native ESM in Node, and the tests run in Chromium through Vite, against `maplibre-gl@5.24.1`. Other bundlers and native ESM in browsers are not checked.
 
 ### Worker setup
 
@@ -457,6 +475,13 @@ npm run build:umd # UMD bundle (dist/umd/), required by e2e/umd.spec.ts
 npm run e2e       # Playwright E2E tests
 npm run lint      # Biome
 npm run dev       # Vite dev server (example/)
+```
+
+To run the unit tests and E2E against MapLibre GL JS v5 (as CI does), install it without saving, then run them. `npm ci` restores v6. The type check and the UMD E2E are v6 only.
+
+```bash
+npm install --no-save --ignore-scripts maplibre-gl@5.24.1
+npm run test && npm run e2e
 ```
 
 ## License

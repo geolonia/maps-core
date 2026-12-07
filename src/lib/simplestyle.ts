@@ -8,7 +8,6 @@ import type {
   MapLayerMouseEvent,
   Map as MaplibreMap,
 } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
 import type {
   ChoroplethOptions,
   CircleOptions,
@@ -27,6 +26,7 @@ import {
   normalizeExtrusion,
   normalizeHeatmap,
 } from "./data-driven";
+import maplibregl from "./maplibre";
 import { isURL, sanitizeDescription } from "./util";
 
 type FeatureCollection = GeoJSON.FeatureCollection;

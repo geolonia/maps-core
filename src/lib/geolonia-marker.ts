@@ -1,6 +1,6 @@
 import type { MarkerOptions } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
 import tinycolor from "tinycolor2";
+import maplibregl from "./maplibre";
 
 const MARKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 67">
   <path class="left" d="M26 0C11.664 0 0 11.663 0 26c0 22.14 26 41 26 41V26h0C26 11.663 26 0 26 0z" fill="#E4402F"/>

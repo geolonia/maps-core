@@ -1,16 +1,17 @@
 import type {
   ControlPosition,
   GetResourceResponse,
+  Source,
   StyleOptions,
   StyleSpecification,
   StyleSwapOptions,
   TransformStyleFunction,
 } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import CustomAttributionControl from "./controls/attribution";
 import { GeoloniaControl } from "./controls/geolonia-logo";
 import GeoloniaMarker from "./geolonia-marker";
+import maplibregl from "./maplibre";
 
 import { Mask, normalizeMask } from "./mask";
 import { SimpleStyle } from "./simplestyle";
@@ -720,6 +721,26 @@ export default class GeoloniaMap extends maplibregl.Map {
       delete container.geoloniaMap;
     }
     super.remove.call(this);
+  }
+
+  /**
+   * ソースを返します。スタイルが無い（破棄した）地図では `undefined` を返します。
+   *
+   * MapLibre 6 は、破棄した地図の `getSource` が `undefined` を返します。MapLibre 5 は内部のスタイルが無いので例外を投げます。
+   * `remove` イベントで `SimpleStyle` や `Mask` などが片付けのために呼んでも例外にならないよう、MapLibre 6 に揃えます。
+   */
+  getSource<TSource extends Source>(id: string): TSource | undefined {
+    return this.style ? super.getSource<TSource>(id) : undefined;
+  }
+
+  /** レイヤーを返します。スタイルが無い（破棄した）地図では `undefined` を返します（理由は {@link GeoloniaMap.getSource | getSource} を参照）。 */
+  getLayer(id: string) {
+    return this.style ? super.getLayer(id) : undefined;
+  }
+
+  /** レイヤーの ID を描画順に返します。スタイルが無い（破棄した）地図では空の配列を返します（理由は {@link GeoloniaMap.getSource | getSource} を参照）。 */
+  getLayersOrder(): string[] {
+    return this.style ? super.getLayersOrder() : [];
   }
 
   /** このインスタンスが追加したローディング表示を外します。外した後や、表示していないときは何もしません。 */
