@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { collectConsoleErrors, waitForMapLoad } from "./helper";
+import { maplibreMajor } from "./maplibre-version";
 
 // UMD バンドル (dist/umd/maps-core.umd.cjs) をブラウザで読み込んで動くことを確認する e2e。
 //
@@ -73,6 +74,8 @@ const PAGE = `<!DOCTYPE html>
 </html>`;
 
 test.describe("UMD bundle", () => {
+  // UMD バンドルは MapLibre 6 を同梱する（worker の埋め込みも 6 向け）ので、MapLibre 5 の実行では対象外
+  test.skip(maplibreMajor === 5, "UMD ビルドは MapLibre 6 を同梱する");
   // worker の起動まわりの間欠的な失敗をリトライで隠さない
   test.describe.configure({ retries: 0 });
 
