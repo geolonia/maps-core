@@ -14,6 +14,44 @@ export type TransformRequestContext = {
   userTransformRequest?: RequestTransformFunction | null;
 };
 
+/**
+ * Geolonia の `/sources` エンドポイントの URL を、`key` と `sessionId` を付けて組み立てる。
+ *
+ * `apiUrl` が空でなければそのベース URL を使い、`stage` は使わない。
+ * 省略するか空文字なら `https://api.geolonia.com/${stage}` を使う。
+ * 値を URL として解析し、パスの末尾のスラッシュを取り除いてから `/sources` を付ける。
+ *
+ * @throws `apiUrl` が絶対 URL でないと、`URL` コンストラクタが `TypeError` を投げる。
+ * @throws `apiUrl` のスキームが `http:` か `https:` でないと `TypeError` を投げる。
+ */
+export function buildSourcesUrl({
+  apiUrl,
+  stage,
+  apiKey,
+  sessionId,
+}: {
+  apiUrl?: string;
+  stage: string;
+  apiKey: string;
+  sessionId: string;
+}): string {
+  // 先に解析してから、パスの末尾だけを扱う。文字列のまま末尾のスラッシュを削ると、
+  // "https://" が "https:" になり、"https:/sources" が https://sources/ と解析されてしまう。
+  const sourcesUrl = new URL(apiUrl || `https://api.geolonia.com/${stage}`);
+  if (sourcesUrl.protocol !== "https:" && sourcesUrl.protocol !== "http:") {
+    throw new TypeError(
+      `[Geolonia] apiUrl must be an http(s) URL: ${sourcesUrl.protocol}`,
+    );
+  }
+  let path = sourcesUrl.pathname;
+  // 正規表現 /\/+$/ は "/" が多いと遅くなる（CodeQL js/polynomial-redos）ので、末尾から 1 文字ずつ削る
+  while (path.endsWith("/")) path = path.slice(0, -1);
+  sourcesUrl.pathname = `${path}/sources`;
+  sourcesUrl.searchParams.set("key", apiKey);
+  sourcesUrl.searchParams.set("sessionId", sessionId);
+  return sourcesUrl.toString();
+}
+
 type GeoloniaTransformResult = {
   /** 利用者の `transformRequest` に渡す URL */
   url: string;

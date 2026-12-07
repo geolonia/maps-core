@@ -17,6 +17,7 @@ const options: GeoloniaMapOptions = {
 };
 
 if (params.has("stage")) options.stage = params.get("stage") ?? "";
+if (params.has("apiUrl")) options.apiUrl = params.get("apiUrl") ?? "";
 
 const map = new GeoloniaMap(options);
 

@@ -1,6 +1,7 @@
 import type { ResourceType } from "maplibre-gl";
 import { describe, expect, it, vi } from "vitest";
 import {
+  buildSourcesUrl,
   createTransformRequest,
   type TransformRequestContext,
 } from "../src/lib/transform-request";
@@ -228,4 +229,74 @@ describe("createTransformRequest: user transformRequest on Geolonia requests", (
       "denied",
     );
   });
+});
+
+describe("buildSourcesUrl", () => {
+  const base = { apiKey: "test-key", stage: "v1", sessionId: "test-session" };
+
+  it("uses https://api.geolonia.com/{stage} when apiUrl is omitted", () => {
+    expect(buildSourcesUrl(base)).toBe(
+      "https://api.geolonia.com/v1/sources?key=test-key&sessionId=test-session",
+    );
+    expect(buildSourcesUrl({ ...base, stage: "dev" })).toBe(
+      "https://api.geolonia.com/dev/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
+  it("treats an empty apiUrl as omitted", () => {
+    expect(buildSourcesUrl({ ...base, apiUrl: "" })).toBe(
+      "https://api.geolonia.com/v1/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
+  it("builds the sources URL from apiUrl, ignoring stage", () => {
+    expect(
+      buildSourcesUrl({
+        ...base,
+        stage: "dev",
+        apiUrl: "http://localhost:8765/fake-api/v1",
+      }),
+    ).toBe(
+      "http://localhost:8765/fake-api/v1/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
+  it("does not double the slash when apiUrl ends with one", () => {
+    expect(
+      buildSourcesUrl({
+        ...base,
+        apiUrl: "http://localhost:8765/fake-api/v1/",
+      }),
+    ).toBe(
+      "http://localhost:8765/fake-api/v1/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
+  it("appends /sources to an apiUrl without a path", () => {
+    expect(buildSourcesUrl({ ...base, apiUrl: "http://localhost:8765" })).toBe(
+      "http://localhost:8765/sources?key=test-key&sessionId=test-session",
+    );
+  });
+
+  it("throws when apiUrl is not an absolute URL", () => {
+    expect(() => buildSourcesUrl({ ...base, apiUrl: "/fake-api/v1" })).toThrow(
+      TypeError,
+    );
+  });
+
+  // 末尾のスラッシュを削ってから解析すると、"https://" が "https:" になり、
+  // "https:/sources" が https://sources/ と解析されて別のホストへ key が送られてしまう。
+  it.each(["https://", "https:///", "http://"])(
+    "throws on an apiUrl without a host (%s)",
+    (apiUrl) => {
+      expect(() => buildSourcesUrl({ ...base, apiUrl })).toThrow(TypeError);
+    },
+  );
+
+  it.each(["file:///fake-api/v1", "ftp://example.com/v1"])(
+    "throws on an apiUrl that is not http(s) (%s)",
+    (apiUrl) => {
+      expect(() => buildSourcesUrl({ ...base, apiUrl })).toThrow(TypeError);
+    },
+  );
 });

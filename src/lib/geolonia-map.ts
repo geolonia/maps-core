@@ -29,7 +29,7 @@ import type { GeoloniaMapOptions } from "../types";
 import { keyring } from "./keyring";
 import { normalizeConstructorArg } from "./legacy-options";
 import { addRasterTiles } from "./raster-tiles";
-import { createTransformRequest } from "./transform-request";
+import { buildSourcesUrl, createTransformRequest } from "./transform-request";
 import {
   type GetImageCallback,
   getLang,
@@ -141,6 +141,7 @@ export default class GeoloniaMap extends maplibregl.Map {
    *   後方互換としてコンテナを指す CSS セレクタ文字列や `HTMLElement` も指定できます。
    * @throws コンテナ要素が見つからない場合に `Error` を投げます。
    * @throws Geolonia のスタイルを API キーなしで使おうとした場合に `Error` を投げます。
+   * @throws `apiUrl` が `http:` か `https:` の絶対 URL でない場合に `TypeError` を投げます。
    * @throws MapLibre GL JS の `Map` の初期化に失敗した場合、コンテナにエラー表示を
    *   行ったうえで、その例外を再スローします。
    *
@@ -206,18 +207,20 @@ export default class GeoloniaMap extends maplibregl.Map {
     // Build MapLibre options
     const apiKey = options.apiKey || keyring.apiKey;
     const stage = options.stage || keyring.stage;
-    const apiUrl = `https://api.geolonia.com/${stage}`;
 
     const sessionId = getSessionId(40);
-    const sourcesUrl = new URL(`${apiUrl}/sources`);
-    sourcesUrl.searchParams.set("key", apiKey);
-    sourcesUrl.searchParams.set("sessionId", sessionId);
+    const sourcesUrl = buildSourcesUrl({
+      apiUrl: options.apiUrl,
+      stage,
+      apiKey,
+      sessionId,
+    });
 
     const transformRequest = createTransformRequest({
       apiKey,
       stage,
       sessionId,
-      sourcesUrl: sourcesUrl.toString(),
+      sourcesUrl,
       userTransformRequest: options.transformRequest,
     });
 
@@ -246,6 +249,7 @@ export default class GeoloniaMap extends maplibregl.Map {
     // Remove Geolonia-specific options before passing to MapLibre
     for (const key of [
       "apiKey",
+      "apiUrl",
       "stage",
       "lang",
       "projection",
@@ -307,7 +311,7 @@ export default class GeoloniaMap extends maplibregl.Map {
       throw error;
     }
 
-    this.geoloniaSourcesUrl = sourcesUrl;
+    this.geoloniaSourcesUrl = new URL(sourcesUrl);
     this.loadingElement = loading;
 
     // super() の後の初期化が例外を投げると、インスタンスは呼び出し元に返らず、呼び出し元は remove() を呼べない。
