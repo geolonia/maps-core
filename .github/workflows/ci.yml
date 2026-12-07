@@ -76,6 +76,9 @@ jobs:
       - name: Install MapLibre GL JS v5
         run: npm install --no-save --ignore-scripts maplibre-gl@5.24.1
       - run: npm run test
+      # ビルドした dist を native ESM で読み込む。MapLibre 5 の配布物は UMD で、名前付き export が無い
+      - run: npm run build
+      - run: npm run smoke
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
       - run: npm run e2e

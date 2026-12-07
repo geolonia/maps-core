@@ -7,11 +7,11 @@ import type {
   StyleSwapOptions,
   TransformStyleFunction,
 } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import CustomAttributionControl from "./controls/attribution";
 import { GeoloniaControl } from "./controls/geolonia-logo";
 import GeoloniaMarker from "./geolonia-marker";
+import maplibregl from "./maplibre";
 
 import { Mask, normalizeMask } from "./mask";
 import { SimpleStyle } from "./simplestyle";

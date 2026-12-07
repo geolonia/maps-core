@@ -30,11 +30,11 @@ The version is chosen when you install, not at run time. A single installation c
 
 With v5:
 
-- There is no worker setup. Skip [Worker setup](#worker-setup) and do not call `setWorkerUrl`. MapLibre 5 starts its worker from a Blob URL, so a page with a Content-Security-Policy needs `worker-src blob:`.
+- There is no worker setup by default. Skip [Worker setup](#worker-setup). MapLibre 5 starts its worker from a Blob URL, so a page with a Content-Security-Policy needs `worker-src blob:`. If the CSP cannot allow Blob workers, MapLibre 5 has a CSP build (`maplibre-gl/dist/maplibre-gl-csp.js` with `maplibre-gl-csp-worker.js`, which you host on your own origin and pass to `setWorkerUrl` before creating the map). `@geolonia/maps-core` imports `maplibre-gl`, so your bundler has to alias it to the CSP build. This is not tested with `@geolonia/maps-core`.
 - The `transformStyle` option of the constructor is not used. MapLibre applies it from 6.16, and v5 ignores it. `setStyle()` still accepts `transformStyle`.
 - When `projection` is given and `setStyle()` applies a diff that changes only the projection, the projection is applied again, but `style.load` is not fired. MapLibre 6 fires it.
 - The UMD bundle attached to each GitHub Release always includes MapLibre GL JS v6. It does not support v5.
-- The tests are run against `maplibre-gl@5.24.1` with Vite. Other bundlers are not checked.
+- The built package is imported as native ESM in Node, and the tests run in Chromium through Vite, against `maplibre-gl@5.24.1`. Other bundlers and native ESM in browsers are not checked.
 
 ### Worker setup
 

@@ -1,5 +1,5 @@
 import type { Point } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
+import maplibregl from "./maplibre";
 
 const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 
