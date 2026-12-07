@@ -170,6 +170,7 @@ const map = new GeoloniaMap({
   // All optional
   lang: 'auto',                 // 'ja' | 'en' | 'auto'
   stage: 'v1',                  // 'dev' | 'v1'
+  apiUrl: 'http://localhost:8765/v1', // Geolonia API base URL for /sources (default: https://api.geolonia.com/{stage})
   marker: true,                 // Show default marker at center
   markerColor: '#E4402F',
   openPopup: false,             // Auto-open marker popup

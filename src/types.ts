@@ -37,6 +37,17 @@ export type GeoloniaMapOptions = MapOptions & {
    */
   stage?: string;
   /**
+   * Geolonia API のベース URL。ステージまで含めた絶対 URL で指定する（例: `'http://localhost:8765/v1'`）。
+   * Geolonia API をローカルや検証用の環境で動かし、地図をそこへ向けて確かめるときに使う。
+   *
+   * スタイルのソースが `https://api.geolonia.com` で始まるとき、その取得先の `/sources` の URL をこの値から組み立てる。
+   * 指定したときは `stage` を `/sources` の URL には使わない。末尾のスラッシュはあってもなくてもよい。
+   * 変わるのは `/sources` の取得先だけで、スプライト（`https://api.geolonia.com/${stage}/sprites/`）やタイルの取得先は変えない。
+   * 絶対 URL でない値を指定すると、コンストラクタが `TypeError` を投げる。
+   * @defaultValue `` `https://api.geolonia.com/${stage}` ``
+   */
+  apiUrl?: string;
+  /**
    * 地図スタイル。Geolonia のスタイル論理名（`'geolonia/basic-v2'`）、
    * style.json の完全な URL、または相対パスのいずれか。
    * @defaultValue `'geolonia/basic-v2'`

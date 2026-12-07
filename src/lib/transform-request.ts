@@ -14,6 +14,36 @@ export type TransformRequestContext = {
   userTransformRequest?: RequestTransformFunction | null;
 };
 
+/**
+ * Geolonia の `/sources` エンドポイントの URL を、`key` と `sessionId` を付けて組み立てる。
+ *
+ * `apiUrl` が空でなければそのベース URL を使い、`stage` は使わない。
+ * 省略するか空文字なら `https://api.geolonia.com/${stage}` を使う。
+ * 末尾のスラッシュは取り除いてから `/sources` を付ける。
+ *
+ * @throws `apiUrl` が絶対 URL でないと、`URL` コンストラクタが `TypeError` を投げる。
+ */
+export function buildSourcesUrl({
+  apiUrl,
+  stage,
+  apiKey,
+  sessionId,
+}: {
+  apiUrl?: string;
+  stage: string;
+  apiKey: string;
+  sessionId: string;
+}): string {
+  const base = (apiUrl || `https://api.geolonia.com/${stage}`).replace(
+    /\/+$/,
+    "",
+  );
+  const sourcesUrl = new URL(`${base}/sources`);
+  sourcesUrl.searchParams.set("key", apiKey);
+  sourcesUrl.searchParams.set("sessionId", sessionId);
+  return sourcesUrl.toString();
+}
+
 type GeoloniaTransformResult = {
   /** 利用者の `transformRequest` に渡す URL */
   url: string;
