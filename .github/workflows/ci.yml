@@ -24,6 +24,8 @@ jobs:
       - run: npm run build
       - run: npm run check:externals
       - run: npm run smoke
+      # tsup・Vite・esbuild と違い、webpack は ESM の存在しない export の参照をエラーにする (#208)
+      - run: npm run check:webpack
       - run: npm run build:umd
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -80,6 +82,7 @@ jobs:
       - run: npm run test
       # ビルドした dist を native ESM で読み込む。MapLibre 5 の配布物は UMD で、名前付き export が無い
       - run: npm run smoke
+      - run: npm run check:webpack
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
       - run: npm run e2e
