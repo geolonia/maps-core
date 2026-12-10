@@ -26,24 +26,22 @@ writeFileSync(
   ].join("\n"),
 );
 
-const stats = await new Promise((resolve, reject) => {
-  webpack(
-    {
-      mode: "production",
-      entry,
-      context: root,
-      // run the bundle in Node below; maplibre-gl loads in Node without a DOM
-      target: "node",
-      output: { path: join(workDir, "out"), filename: "bundle.cjs" },
-      // maps-core does not bundle maplibre-gl; resolve it from this repo like an app would
-      resolve: { modules: [join(root, "node_modules")] },
-      performance: { hints: false },
-    },
-    (err, result) => (err ? reject(err) : resolve(result)),
-  );
-});
-
 try {
+  const compiler = webpack({
+    mode: "production",
+    entry,
+    context: root,
+    // run the bundle in Node below; maplibre-gl loads in Node without a DOM
+    target: "node",
+    output: { path: join(workDir, "out"), filename: "bundle.cjs" },
+    // maps-core does not bundle maplibre-gl; resolve it from this repo like an app would
+    resolve: { modules: [join(root, "node_modules")] },
+    performance: { hints: false },
+  });
+  const stats = await new Promise((resolve, reject) => {
+    compiler.run((err, result) => (err ? reject(err) : resolve(result)));
+  });
+  await new Promise((resolve) => compiler.close(resolve));
   if (stats.hasErrors()) {
     console.error("✗ webpack failed to bundle dist/npm:");
     for (const error of stats.toJson({ all: false, errors: true }).errors) {
@@ -60,7 +58,7 @@ try {
   // the minified source line in the stack is long, so print only the message lines
   const stderr = String(error.stderr ?? error.message);
   const message = stderr.split("\n").filter((line) => line.length < 300).join("\n");
-  console.error(`✗ the webpack bundle of dist/npm threw when run:\n${message}`);
+  console.error(`✗ webpack could not bundle dist/npm, or the bundle threw when run:\n${message}`);
   process.exitCode = 1;
 } finally {
   rmSync(workDir, { recursive: true, force: true });
