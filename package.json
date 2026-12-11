@@ -41,14 +41,16 @@
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "^6.0",
     "vite": "^8.3.8",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.2",
+    "webpack": "^5.113.0"
   },
   "scripts": {
     "build": "tsup",
     "build:umd": "vite build --config vite.umd.config.ts",
     "check:externals": "node scripts/check-externals.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run build && npm run check:externals && npm run smoke",
+    "check:webpack": "node scripts/check-webpack.mjs",
+    "verify": "npm run build && npm run check:externals && npm run smoke && npm run check:webpack",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
