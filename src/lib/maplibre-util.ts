@@ -76,14 +76,18 @@ type ElementInternals = {
   removeAttribute: Element["removeAttribute"];
   localName: (this: Element) => string;
   namespaceURI: (this: Element) => string;
+  body: (this: Document) => HTMLElement;
+  childNodes: (this: Node) => NodeListOf<ChildNode>;
 };
 
 let elementInternals: ElementInternals | undefined;
 
 /**
- * サニタイザーが使う `Element` のメンバーを、見ている要素ではなくプロトタイプから読む。
+ * サニタイザーが使うメンバーを、見ている要素や文書ではなくプロトタイプから読む。
  * `children`、`remove`、`localName` という名前のフォームコントロールは、自分の form 要素の
  * 同名のプロパティを隠すので、信頼できないマークアップが、サニタイザーの見る木を選べてしまう。
+ * 文書も同じで、`body` という名前の要素が `Document.body` を隠す。そのため、たどる木の根と、
+ * そこから集めるノードもプロトタイプから読む（#213）。
  * モジュールの読み込み時ではなく初回の利用時に読む（DOM が無い環境でも import されるため）。
  */
 function getElementInternals(): ElementInternals {
@@ -100,6 +104,10 @@ function getElementInternals(): ElementInternals {
       Element.prototype,
       "namespaceURI",
     )?.get as () => string,
+    body: Object.getOwnPropertyDescriptor(Document.prototype, "body")
+      ?.get as () => HTMLElement,
+    childNodes: Object.getOwnPropertyDescriptor(Node.prototype, "childNodes")
+      ?.get as () => NodeListOf<ChildNode>,
   };
   return elementInternals;
 }
@@ -274,8 +282,13 @@ export class DOM {
    */
   static sanitize(str: string): DocumentFragment {
     const doc = new DOMParser().parseFromString(str, "text/html");
-    const body = doc.body;
-    const { querySelectorAll, remove } = getElementInternals();
+    const {
+      querySelectorAll,
+      remove,
+      body: getBody,
+      childNodes,
+    } = getElementInternals();
+    const body = getBody.call(doc);
     for (const element of Array.from(querySelectorAll.call(body, "*"))) {
       if (isAllowedElement(element)) {
         removeDisallowedAttributes(element);
@@ -284,7 +297,7 @@ export class DOM {
       }
     }
     const fragment = document.createDocumentFragment();
-    fragment.append(...Array.from(body.childNodes));
+    fragment.append(...Array.from(childNodes.call(body)));
     return fragment;
   }
 }
