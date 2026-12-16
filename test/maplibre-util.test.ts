@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bindAll, DOM } from "../src/lib/maplibre-util";
 
 describe("DOM.create", () => {
@@ -300,6 +300,51 @@ describe("DOM.sanitize", () => {
       '<form><input name="remove"><input name="localName"><input name="children"></form><b>ok</b>',
     );
     expect(out).toBe("<b>ok</b>");
+  });
+
+  describe("when named elements shadow properties of the document and its forms", () => {
+    // ブラウザは、名前の付いた要素を文書や form のプロパティとして見せ、組み込みのプロパティより優先する。
+    // jsdom はこれを再現しないので、本家のテスト（maplibre-gl-js#9128）と同じくプロトタイプの上で疑似的に再現する
+    beforeEach(() => {
+      // サニタイザーに本物の getter を先に読ませる
+      DOM.sanitize("");
+      const getter = (proto: object, name: string) =>
+        Object.getOwnPropertyDescriptor(proto, name)?.get as () => unknown;
+
+      const body = getter(Document.prototype, "body");
+      vi.spyOn(Document.prototype, "body", "get").mockImplementation(function (
+        this: Document,
+      ) {
+        return (this.querySelector('[name="body"]') ??
+          body.call(this)) as HTMLElement;
+      });
+
+      const childNodes = getter(Node.prototype, "childNodes");
+      const elements = getter(HTMLFormElement.prototype, "elements");
+      Object.defineProperty(HTMLFormElement.prototype, "childNodes", {
+        configurable: true,
+        get(this: HTMLFormElement) {
+          const named = Array.from(
+            elements.call(this) as HTMLFormControlsCollection,
+          ).filter((el) => el.getAttribute("name") === "childNodes");
+          if (named.length === 0) return childNodes.call(this);
+          return named.length === 1 ? named[0] : named;
+        },
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(HTMLFormElement.prototype, "childNodes");
+    });
+
+    it("sanitizes the whole document", () => {
+      expect(
+        html(
+          '<form id="f" name="body"></form><fieldset form="f" name="childNodes"><img src="x" onerror="window.x=1"></fieldset><fieldset form="f" name="childNodes"></fieldset><b>ok</b>',
+        ),
+      ).toBe("<b>ok</b>");
+    });
   });
 
   it("returns nodes that stay sanitized (no serialize and re-parse)", () => {
