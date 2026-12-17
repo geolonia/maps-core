@@ -34,7 +34,7 @@
     "@types/tinycolor2": "^1.4.6",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "maplibre-gl": "6.22.0",
     "tsup": "^9",
     "typedoc": "^0.28.20",
