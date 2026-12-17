@@ -3,30 +3,8 @@
  */
 
 import { readFileSync } from "node:fs";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MockMap } from "./helpers/mock-map";
-
-const originalCreateObjectURL = window.URL.createObjectURL;
-
-beforeAll(() => {
-  // maplibre-gl tries URL.createObjectURL on import
-  if (!window.URL.createObjectURL) {
-    window.URL.createObjectURL = () => "blob:mock";
-  }
-});
-
-afterAll(() => {
-  window.URL.createObjectURL = originalCreateObjectURL;
-});
 
 const geojson = {
   type: "FeatureCollection",

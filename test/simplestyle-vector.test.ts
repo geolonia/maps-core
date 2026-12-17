@@ -1,15 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MockMap } from "./helpers/mock-map";
 
 // Mock maplibre-gl Popup used in setPopup()
@@ -26,18 +18,6 @@ vi.mock("maplibre-gl", () => {
     }
   }
   return { default: { Popup: MockPopup } };
-});
-
-const originalCreateObjectURL = window.URL.createObjectURL;
-
-beforeAll(() => {
-  if (!window.URL.createObjectURL) {
-    window.URL.createObjectURL = () => "blob:mock";
-  }
-});
-
-afterAll(() => {
-  window.URL.createObjectURL = originalCreateObjectURL;
 });
 
 const TEST_URL = "https://example.com/tiles/{z}/{x}/{y}.pbf";

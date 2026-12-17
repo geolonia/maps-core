@@ -13,9 +13,6 @@ import {
 import { MockMap } from "./helpers/mock-map";
 
 beforeAll(() => {
-  if (!window.URL.createObjectURL) {
-    window.URL.createObjectURL = () => "blob:mock";
-  }
   // jsdom does not implement matchMedia
   window.matchMedia = () =>
     ({
@@ -26,11 +23,9 @@ beforeAll(() => {
     }) as unknown as MediaQueryList;
 });
 
-const originalCreateObjectURL = window.URL.createObjectURL;
 const originalMatchMedia = window.matchMedia;
 
 afterAll(() => {
-  window.URL.createObjectURL = originalCreateObjectURL;
   window.matchMedia = originalMatchMedia;
 });
 

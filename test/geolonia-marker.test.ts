@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // Mock maplibre-gl to neutralize Marker's super() constructor
 vi.mock("maplibre-gl", () => {
@@ -21,12 +21,6 @@ vi.mock("maplibre-gl", () => {
     default: { Marker: MockMarker },
     Marker: MockMarker,
   };
-});
-
-beforeAll(() => {
-  if (!window.URL.createObjectURL) {
-    window.URL.createObjectURL = () => "blob:mock";
-  }
 });
 
 import GeoloniaMarker from "../src/lib/geolonia-marker";

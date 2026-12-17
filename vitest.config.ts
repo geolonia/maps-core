@@ -12,6 +12,7 @@ export default defineConfig({
   },
   test: {
     include: ["test/**/*.test.ts"],
+    setupFiles: ["./test/helpers/stub-object-url.ts"],
     typecheck: {
       // MapLibre 5 の型では src が型検査を通らない（互換確認の実行は型検査をしない）
       enabled: !maplibreVersion.startsWith("5."),
