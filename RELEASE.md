@@ -6,6 +6,10 @@
 2. Push a tag: `git tag v<version> && git push origin v<version>`
 3. CI automatically runs build, e2e tests, creates a GitHub Release (with UMD tarball), and publishes to npm
 
+Push only the tag — do not create the GitHub Release yourself in the GitHub
+UI. CI creates it, and a manually created release has no UMD tarball attached;
+once published it cannot be added (see below), so that version would be lost.
+
 ## CI release workflow
 
 The release job in `.github/workflows/ci.yml` triggers on tags matching `v*`.
@@ -43,7 +47,17 @@ Tags containing `-pre.` (e.g., `v0.3.0-pre.1`) are published with `--tag=next` a
 
 ## Re-running a failed release
 
-The workflow is designed to be re-runnable:
+The workflow is designed to be re-runnable, but note that this repository has
+**immutable releases** enabled (enforced by the organization): once a release
+is published, deleting it makes its tag name unusable for a new release
+(`HTTP 422: tag_name was used by an immutable release`). Never delete a
+published release.
 
-- GitHub Release creation is idempotent (deletes existing release before creating)
+- If a release for the tag already exists, CI keeps it as-is and skips
+  creation, then retries the npm publish. This covers the case where the
+  release was created but the npm publish failed.
+- Before skipping, CI checks that the existing release has
+  `maps-core-umd.tar.gz` attached and fails if it does not — assets cannot be
+  added to a published immutable release, so such a version cannot be
+  completed; bump the version and re-tag instead.
 - npm publish will fail if the version already exists (immutable); bump the version and re-tag
