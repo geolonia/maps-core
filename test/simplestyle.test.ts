@@ -91,6 +91,32 @@ describe("SimpleStyle", () => {
     window.requestAnimationFrame = origRAF;
   });
 
+  it("should strip altitude from a 6-value bbox before calling fitBounds", async () => {
+    const { SimpleStyle } = await import("../src/lib/simplestyle");
+    const map = new MockMap();
+    const fitBoundsSpy = vi.spyOn(map, "fitBounds");
+    const raf = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => {
+        cb(0);
+        return 0;
+      });
+
+    try {
+      new SimpleStyle({
+        ...geojson,
+        bbox: [139, 35, 10, 140, 36, 100],
+      })
+        .addTo(map)
+        .fitBounds();
+
+      expect(fitBoundsSpy).toHaveBeenCalledTimes(1);
+      expect(fitBoundsSpy.mock.calls[0][0]).toEqual([139, 35, 140, 36]);
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
   it("does not move the map when it is removed before the next animation frame", async () => {
     const { SimpleStyle } = await import("../src/lib/simplestyle");
     const map = new MockMap();

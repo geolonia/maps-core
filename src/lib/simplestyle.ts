@@ -370,10 +370,19 @@ export class SimpleStyle {
       ...options,
     };
 
-    const bounds =
-      this.geojson.features.length > 0
-        ? (bbox(this.geojson) as [number, number, number, number])
-        : undefined;
+    let bounds: [number, number, number, number] | undefined;
+
+    if (this.geojson.features.length > 0) {
+      const bboxResult = bbox(this.geojson);
+
+      if (bboxResult.length === 4) {
+        bounds = bboxResult;
+        // bbox が6値（高さを含む）の場合、地図に必要な4値（西、南、東、北）のみを取り出す
+      } else if (bboxResult.length === 6) {
+        bounds = [bboxResult[0], bboxResult[1], bboxResult[3], bboxResult[4]];
+      }
+    }
+
     if (bounds) {
       const map = this.map;
       window.requestAnimationFrame(() => {
